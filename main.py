@@ -176,3 +176,38 @@ demo5 = [
 ]
 print("Bought together:", best_pair(demo5))
 print("Ranking:", rank_items(demo5))
+
+
+# ===== Stage 6: Investigation =====
+def investigate(accepted, price_list):
+    totals = {}      # cashier -> under-charged amount
+    proof = {}       # cashier -> bill ids
+    for bill, date, cashier, item, qty, price in accepted:
+        if qty <= 0:
+            continue
+        correct = get_list_price(price_list, item, date)  # price on that date
+        if price < correct:
+            totals[cashier] = totals.get(cashier, 0) + (correct - price) * qty
+            if cashier not in proof:
+                proof[cashier] = []
+            if bill not in proof[cashier]:
+                proof[cashier].append(bill)
+
+    if len(totals) == 0:
+        print("No under-charging found.")
+        return
+    suspect = max(totals, key=totals.get)
+    print("Suspicious cashier:", suspect)
+    print("Under-charged amount: Rs.", totals[suspect])
+    print("Proof bills:", proof[suspect][:3])
+
+
+# made-up rows for testing only: tea goes from 50 to 70 on 10 November
+prices6 = {"tea": [("2026-11-01", 50), ("2026-11-10", 70)]}
+demo6 = [
+    ("1", "2026-11-05", "C1", "tea", 2, 50),
+    ("2", "2026-11-09", "C2", "tea", 1, 30),
+    ("3", "2026-11-10", "C2", "tea", 2, 50),
+    ("4", "2026-11-11", "C2", "tea", 1, 50),
+]
+investigate(demo6, prices6)
