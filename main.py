@@ -211,3 +211,22 @@ demo6 = [
     ("4", "2026-11-11", "C2", "tea", 1, 50),
 ]
 investigate(demo6, prices6)
+
+# ===== Stage 7: Test cases for cleaning functions =====
+def check(name, result, expected):
+    if result == expected:
+        print("PASS -", name)
+    else:
+        print("FAIL -", name, "got", result)
+
+
+check("1. item capitals and spaces", clean_item("  CHAI "), "chai")
+check("2. item inner spaces", clean_item("Club   Sandwich"), "club sandwich")
+check("3. quantity as word", clean_quantity(" Three "), 3)
+check("4. quantity as number", clean_quantity("2"), 2)
+check("5. negative quantity", clean_quantity("-1"), -1)
+check("6. price with Rs.", clean_price("Rs. 120"), 120)
+check("7. plain price", clean_price("120"), 120)
+check("8. blank price", clean_price(""), None)
+check("9. date with slashes", clean_date("05/11/2026"), "2026-11-05")
+check("10. date already correct", clean_date("2026-11-05"), "2026-11-05")
