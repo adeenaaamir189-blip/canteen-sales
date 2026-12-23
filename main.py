@@ -105,3 +105,29 @@ print("Rejected:", len(rejected))
 print("Duplicates:", len(duplicates))
 for row, reason in rejected:
     print(row[0], reason)
+    
+# ===== Stage 4: Sales analysis =====
+def analyse(accepted):
+    total = 0
+    daily = {}
+    item_sales = {}
+    for bill, date, cashier, item, qty, price in accepted:
+        amount = qty * price      # refunds are negative
+        total += amount
+        daily[date] = daily.get(date, 0) + amount
+        item_sales[item] = item_sales.get(item, 0) + amount
+    return total, daily, item_sales
+
+
+# one extra made-up row, so there are two days to compare
+demo = accepted + [("5", "2026-11-06", "C1", "tea", 4, 50)]
+total, daily, item_sales = analyse(demo)
+
+best_day = max(daily, key=daily.get)
+worst_day = min(daily, key=daily.get)
+
+print("Net revenue:", total)
+print("Daily sales:", daily)
+print("Item sales:", item_sales)
+print("Best day:", best_day, daily[best_day])
+print("Worst day:", worst_day, daily[worst_day])
