@@ -131,3 +131,48 @@ print("Daily sales:", daily)
 print("Item sales:", item_sales)
 print("Best day:", best_day, daily[best_day])
 print("Worst day:", worst_day, daily[worst_day])
+
+# ===== Stage 5: Sets and sorting =====
+def best_pair(accepted):
+    bills = {}                      # bill id -> set of items
+    for row in accepted:
+        if row[4] > 0:
+            if row[0] not in bills:
+                bills[row[0]] = set()
+            bills[row[0]].add(row[3])
+
+    pairs = {}
+    for names in bills.values():
+        for a in names:
+            for b in names:
+                if a < b:           # count each pair only once
+                    pairs[(a, b)] = pairs.get((a, b), 0) + 1
+
+    best = max(pairs, key=pairs.get)
+    return best, pairs[best]
+
+
+def rank_items(accepted):
+    totals = {}
+    for row in accepted:
+        totals[row[3]] = totals.get(row[3], 0) + row[4]
+    ranking = list(totals.items())
+    # bubble sort, biggest quantity first
+    for i in range(len(ranking)):
+        for j in range(len(ranking) - 1 - i):
+            if ranking[j][1] < ranking[j + 1][1]:
+                ranking[j], ranking[j + 1] = ranking[j + 1], ranking[j]
+    return ranking
+
+
+# made-up rows for testing only
+demo5 = [
+    ("1", "2026-11-05", "C1", "chai", 1, 60),
+    ("1", "2026-11-05", "C1", "samosa", 2, 40),
+    ("2", "2026-11-05", "C2", "chai", 2, 60),
+    ("2", "2026-11-05", "C2", "samosa", 3, 40),
+    ("2", "2026-11-05", "C2", "juice", 1, 120),
+    ("3", "2026-11-06", "C1", "juice", 1, 120),
+]
+print("Bought together:", best_pair(demo5))
+print("Ranking:", rank_items(demo5))
