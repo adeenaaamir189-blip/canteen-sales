@@ -230,3 +230,31 @@ check("7. plain price", clean_price("120"), 120)
 check("8. blank price", clean_price(""), None)
 check("9. date with slashes", clean_date("05/11/2026"), "2026-11-05")
 check("10. date already correct", clean_date("2026-11-05"), "2026-11-05")
+
+# ===== Real results from my data file =====
+from data_024 import sales, prices
+
+price_list = {}
+for item, price, start in prices:
+    name = clean_item(item)
+    if name not in price_list:
+        price_list[name] = []
+    price_list[name].append((start, clean_price(price)))
+
+print("\n===== REAL RESULTS =====")
+accepted, rejected, duplicates = clean_rows(sales, price_list)
+print("Total:", len(sales), "Accepted:", len(accepted),
+      "Rejected:", len(rejected), "Duplicates:", len(duplicates))
+print("Check:", len(sales) == len(accepted) + len(rejected) + len(duplicates))
+
+total, daily, item_sales = analyse(accepted)
+best_day = max(daily, key=daily.get)
+worst_day = min(daily, key=daily.get)
+print("Net revenue:", total)
+print("Daily sales:", daily)
+print("Item sales:", item_sales)
+print("Best day:", best_day, daily[best_day])
+print("Worst day:", worst_day, daily[worst_day])
+print("Bought together:", best_pair(accepted))
+print("Ranking:", rank_items(accepted))
+investigate(accepted, price_list)
