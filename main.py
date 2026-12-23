@@ -44,9 +44,64 @@ def get_list_price(price_list, item, date):
     return best_price
 
 
-# sample prices, made up for testing only
-sample = {"tea": [("2026-11-01", 50), ("2026-11-10", 70)]}
+# ===== Stage 3: Remove bad rows =====
+def clean_rows(sales, price_list):
+    accepted = []
+    rejected = []
+    duplicates = []
+    seen = set()
+    unique = []
 
-print(clean_date("05/11/2026"))
-print(get_list_price(sample, " TEA ", "09/11/2026"))
-print(get_list_price(sample, "tea", "2026-11-10"))
+    # step 1: clean every row and separate duplicates
+    for bill, date, cashier, item, qty, price in sales:
+        bill = bill.strip()
+        date = clean_date(date)
+        cashier = cashier.strip().upper()
+        item = clean_item(item)
+        qty = clean_quantity(qty)
+        price = clean_price(price)
+        if price is None:
+            price = get_list_price(price_list, item, date)
+        row = (bill, date, cashier, item, qty, price)
+        if row in seen:
+            duplicates.append(row)
+        else:
+            seen.add(row)
+            unique.append(row)
+
+    # step 2: remember which bill sold which item
+    sold = set()
+    for row in unique:
+        if row[4] > 0:
+            sold.add((row[0], row[3]))
+
+    # step 3: accept or reject
+    for row in unique:
+        if row[4] == 0:
+            rejected.append((row, "quantity is zero"))
+        elif row[4] < 0 and (row[0], row[3]) not in sold:
+            rejected.append((row, "refund without a sale"))
+        else:
+            accepted.append(row)
+
+    return accepted, rejected, duplicates
+
+
+# sample data, made up for testing only
+sample_prices = {"tea": [("2026-11-01", 50)]}
+sample_sales = [
+    ("1", "2026-11-05", "C1", "tea", "2", "50"),
+    ("1", "05/11/2026", "c1", " TEA ", "two", "Rs. 50"),
+    ("2", "2026-11-05", "C2", "tea", "1", ""),
+    ("3", "2026-11-05", "C1", "tea", "0", "50"),
+    ("1", "2026-11-05", "C1", "tea", "-1", "50"),
+    ("4", "2026-11-05", "C2", "tea", "-1", "50"),
+]
+
+accepted, rejected, duplicates = clean_rows(sample_sales, sample_prices)
+print("Total:", len(sample_sales))
+print("Accepted:", len(accepted))
+print("Rejected:", len(rejected))
+print("Duplicates:", len(duplicates))
+for row, reason in rejected:
+    print(row[0], reason)
